@@ -84,7 +84,9 @@ def read_tasks(path: Path) -> list[Task]:
         for r in csv.DictReader(f):
             gpus = int(r["num_gpu"])
             milli = int(r["gpu_milli"]) if gpus == 1 else (FULL if gpus else 0)
-            spec = tuple(s for s in r["gpu_spec"].split("|") if s)
+            spec = tuple(
+                s for s in (r.get("gpu_spec") or "").split("|") if s
+            )  # absent in some files
             tasks.append(Task(int(r["cpu_milli"]), int(r["memory_mib"]), gpus, milli, spec))
     return tasks
 
