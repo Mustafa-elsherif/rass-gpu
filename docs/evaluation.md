@@ -51,6 +51,21 @@ On the default mix FGD cuts the idle share by 30% against best fit. Dot product 
 
 On ordinary shifts in the mix, FGD is robust to a wrong expectation. With GPU model constraints, the default mix contains no constrained tasks, so FGD cannot see that a T4 card left free is worth more than a V100 one, and it does no better than best fit. Estimating the mix from the first 500 arrivals recovers all of it. With more CPU-only tasks, 500 arrivals give a noisier estimate and a wider interval.
 
+## Where the idle GPUs are
+
+Idle share of each GPU model at full load, default mix, ten seeds ([by_model.json](by_model.json)):
+
+| Model | GPUs | CPU cores per GPU | Best fit | FGD |
+|---|---|---|---|---|
+| G2 | 4,392 | 12 | 6.6% | 4.8% |
+| T4 | 842 | 52 | 4.5% | 3.5% |
+| G3 | 312 | 16 | 4.1% | 3.8% |
+| P100 | 265 | 8 or 32 | 20.0% | 7.8% |
+| V100M32 | 204 | 12 | 7.5% | 5.4% |
+| V100M16 | 195 | 8 | 31.6% | 23.9% |
+
+The waste gathers on the older servers that have few CPU cores per GPU: their CPUs run out while cards are still free, and a GPU next to no CPU is as idle as a sliver. FGD counts that case as fragmentation (the task does not fit, so every free card is lost) and steers CPU-heavy tasks away; it cuts P100 waste by more than half. V100M16 stays high under both. Matching CPU to GPU when buying servers would recover more there than any scheduler.
+
 ## How many arrivals does it need?
 
 FGD on the constraints mix, with the mix estimated from the first n arrivals (ten seeds):
