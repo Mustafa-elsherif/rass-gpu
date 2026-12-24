@@ -6,3 +6,8 @@ rass-sim: csrc/sim.c
 clean:
 	rm -f rass-sim
 .PHONY: clean
+
+check: rass-sim
+	ruff check . && ruff format --check .
+	pytest -q
+.PHONY: check
