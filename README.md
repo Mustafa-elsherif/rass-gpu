@@ -6,7 +6,7 @@ Packs GPU-sharing tasks onto Alibaba's production GPU cluster and measures what 
 [![security](https://github.com/Mustafa-elsherif/rass-gpu/actions/workflows/security.yml/badge.svg)](https://github.com/Mustafa-elsherif/rass-gpu/actions/workflows/security.yml)
 [![licence](https://img.shields.io/badge/licence-MIT-e0912f)](LICENSE)
 
-When tasks share GPUs, the leftovers are slivers: a third of a card here, a fifth there, too small for the next task. A cluster can be "full" with a tenth of its GPUs idle. Rass replays Alibaba's 2023 production trace (6,212 GPUs on 1,523 servers, 8,152 tasks) through five schedulers, including Fragmentation Gradient Descent (FGD) from USENIX ATC 2023, and asks what FGD needs to know to work.
+When tasks share GPUs, the leftovers are slivers: a third of a card here, a fifth there, too small for the next task. A cluster can be "full" with a tenth of its GPUs idle. Rass replays Alibaba's 2023 production trace (6,212 GPUs on 1,523 servers, 8,152 tasks) through six schedulers, including Fragmentation Gradient Descent (FGD) from USENIX ATC 2023, and asks what FGD needs to know to work.
 
 [**Watch the cluster fill**](https://mustafa-elsherif.github.io/rass-gpu/) · [Evaluation](docs/evaluation.md) · [Architecture](docs/architecture.md)
 
@@ -24,6 +24,7 @@ Ten seeds per mix; tasks drawn from the trace until their GPU demand reaches 130
 | Best fit | 7.6% | 15.7% | 4.5% | 9.6% | 19.0% |
 | Dot product | 8.2% | 15.6% | 20.3% | 8.9% | 19.9% |
 | GPU packing | 7.7% | 15.8% | 4.5% | 10.0% | 18.4% |
+| Clustering | 7.5% | 15.5% | 4.5% | 9.4% | 19.0% |
 | **FGD** | **5.3%** | **13.7%** | **2.6%** | **5.3%** | **12.7%** |
 
 FGD leaves the fewest GPUs idle on every mix, which reproduces the paper's main result on its own trace. 95% intervals are within ±0.4 points; all are in [results.json](docs/results.json).
@@ -40,7 +41,7 @@ FGD scores each placement against the mix of tasks it expects next. Rass tests w
 | FGD told to expect the default mix | 18.7%, no better than best fit |
 | FGD that learns the mix from the first 500 arrivals | 12.5% |
 
-On the other four mixes a wrong expectation costs at most 0.1 points. With GPU model constraints it erases FGD's whole gain, and 500 arrivals, about 6% of a full cluster's work, are enough to win it back. The paper assumes the mix is known; this says it can be learned quickly, and must be once tasks ask for particular GPUs.
+On the other four mixes a wrong expectation costs at most 0.1 points. Even 25 arrivals nearly suffice (12.8%, with a wider spread between seeds): what FGD needs is to know that constrained tasks exist, more than how many there are. With GPU model constraints it erases FGD's whole gain, and 500 arrivals, about 6% of a full cluster's work, are enough to win it back. The paper assumes the mix is known; this says it can be learned quickly, and must be once tasks ask for particular GPUs.
 
 ![The constraints mix: FGD against the baselines, and FGD with the wrong and the learned mix](docs/images/constraints.webp)
 
@@ -61,7 +62,7 @@ python scripts/experiment.py    # everything above, in about two minutes on two 
 
 | Part | File |
 |---|---|
-| Placement of every task, five policies, a fragmentation cache | [`csrc/sim.c`](csrc/sim.c) |
+| Placement of every task, six policies, a fragmentation cache | [`csrc/sim.c`](csrc/sim.c) |
 | The same rules in plain Python, to check the C | [`reference.py`](src/rass/reference.py) |
 | The pinned trace | [`trace.py`](src/rass/trace.py) |
 | Arrivals, curves and the runner | [`sim.py`](src/rass/sim.py) |
