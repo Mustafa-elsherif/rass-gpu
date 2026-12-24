@@ -45,6 +45,10 @@ On the other four mixes a wrong expectation costs at most 0.1 points. Even 25 ar
 
 ![The constraints mix: FGD against the baselines, and FGD with the wrong and the learned mix](docs/images/constraints.webp)
 
+### Where the waste is
+
+At full load, best fit leaves 31.6% of the V100M16 cards and 20.0% of the P100 cards idle, against 4.5% of the T4s. Those older servers have 8 CPU cores per GPU, so their CPUs run out while their cards are still free. FGD counts that as fragmentation and cuts the P100 waste to 7.8%; the [evaluation](docs/evaluation.md#where-the-idle-gpus-are) has every model.
+
 <p align="center"><img src="docs/images/phone.webp" width="300" alt="The replay on a phone"></p>
 
 ## Run it
