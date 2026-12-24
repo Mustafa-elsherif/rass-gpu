@@ -43,3 +43,15 @@ jobs:
           pytest -q tests/test_sim.py
       - name: The full default run reproduces the recorded result
         run: python scripts/check_result.py
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The image fetches the trace and compares the schedulers
+        run: |
+          docker build -t rass .
+          docker run --rm rass compare --until 1.0 | tee out.txt
+          grep -q FGD out.txt
