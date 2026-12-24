@@ -22,6 +22,7 @@ MIXES = {
 }
 SEEDS = range(1, 11)
 UNTIL = 1.3
+WINDOWS = (25, 50, 100, 250, 500, 1000, 2000)
 POINTS = [round(0.025 * i, 3) for i in range(int(UNTIL / 0.025) + 1)]
 
 
@@ -91,6 +92,20 @@ def main() -> None:
                 flush=True,
             )
         results["mixes"][mix] = block
+    # How many arrivals does FGD need to learn the mix? Only where it matters: model constraints.
+    pool = trace.read_tasks(files[MIXES["GPU model constraints"]])
+    shapes = [t for t, _ in trace.distribution(pool)]
+    window: dict[int, list[float]] = {}
+    for seed in SEEDS:
+        seq = sim.arrivals(pool, cap, UNTIL, seed)
+        for n in WINDOWS:
+            early = Counter(seq[:n])
+            types = [(t, early.get(t, 0) / n) for t in shapes]
+            idx = index_of(types)
+            r = sim.run(nodes, types, [idx[t] for t in seq], "fgd", seed)
+            window.setdefault(n, []).append(sim.curve(seq, r, cap, [1.0])[0])
+    results["learning_window"] = {str(n): ci(v) for n, v in window.items()}
+    print("learning window", results["learning_window"], flush=True)
     results["seconds"] = round(time.perf_counter() - started)
     (ROOT / "docs").mkdir(exist_ok=True)
     (ROOT / "docs" / "results.json").write_text(json.dumps(results, indent=1) + "\n")
