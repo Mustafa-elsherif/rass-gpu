@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Rass · packing a real GPU cluster</title>
+<meta name="description" content="Watch 1,213 GPU servers of Alibaba's production cluster fill up under three schedulers, and see how much capacity fragmentation wastes.">
+<meta name="theme-color" content="#1e1a14">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="words">
+    <p class="mark"><span lang="ar" dir="rtl">رَصّ</span> Rass</p>
+    <h1>The pyramid builders left no gaps. GPU clusters do.</h1>
+    <p class="lead">When tasks share GPUs, the leftovers are slivers: a third of a card here, a fifth there, too small for the next task. Rass replays Alibaba's production GPU cluster, 6,212 GPUs on 1,523 servers, under five schedulers, and measures how much capacity those slivers waste.</p>
+    <dl class="tally">
+      <div><dt>GPUs left idle at full load, best fit</dt><dd id="h-bf">–</dd></div>
+      <div><dt>The same with fragmentation-aware placement</dt><dd id="h-fgd">–</dd></div>
+      <div><dt>Simulated runs</dt><dd id="h-runs">–</dd></div>
+    </dl>
+  </div>
+  <figure class="stone">
+    <img src="photos/blocks.webp" alt="The large limestone blocks of a pyramid at Giza, close up" width="1280" height="960">
+    <figcaption id="photo-credit">Blocks of a pyramid at Giza.</figcaption>
+  </figure>
+</header>
+
+<main>
+  <section aria-labelledby="r-title">
+    <div class="head">
+      <h2 id="r-title">Fill the cluster</h2>
+      <p>The same tasks arrive in the same order. Each square is one GPU, grouped by server; dark is in use, amber is a sliver left on a shared card, and light is a whole free card. Drag to send in more work.</p>
+    </div>
+    <div class="controls">
+      <button type="button" id="play" aria-label="Play">Play</button>
+      <label class="slider"><span>Work sent in: <b id="arrived">0%</b> of the cluster's GPUs</span>
+        <input type="range" id="at" min="0" max="130" step="1" value="0"></label>
+    </div>
+    <div class="walls" id="walls"></div>
+  </section>
+
+  <section aria-labelledby="c-title">
+    <div class="head">
+      <h2 id="c-title">How much is wasted, mix by mix</h2>
+      <p>Mean of ten runs. The dotted line is a perfect packer: nothing idle once the work sent in exceeds the cluster.</p>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Workload mix"></nav>
+    <svg id="curve" class="curve" role="img"></svg>
+    <div class="scroll"><table class="table" id="table"></table></div>
+  </section>
+
+  <section class="finding" aria-labelledby="f-title">
+    <h2 id="f-title">What FGD needs to know</h2>
+    <p id="finding"></p>
+  </section>
+</main>
+
+<footer>
+  <p>Data: Alibaba's cluster-trace-gpu-v2023, from Weng et al., <i>Beware of Fragmentation: Scheduling GPU-Sharing Workloads with Fragmentation Gradient Descent</i>, USENIX ATC 2023, used for study as Alibaba asks. FGD is their method, implemented again here. Type: Archivo, JetBrains Mono and Reem Kufi, SIL Open Font License.</p>
+  <p>Built by <a href="https://github.com/Mustafa-elsherif">Mustafa ElSherif</a> · <a href="https://github.com/Mustafa-elsherif/rass-gpu">Code and results</a> · MIT licence</p>
+</footer>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
