@@ -11,9 +11,9 @@ from pathlib import Path
 
 from .trace import FULL, Node, Task
 
-POLICIES = ("random", "bestfit", "dotprod", "packing", "fgd")
+POLICIES = ("random", "bestfit", "dotprod", "packing", "clustering", "fgd")
 NAMES = {"random": "Random", "bestfit": "Best fit", "dotprod": "Dot product",
-         "packing": "GPU packing", "fgd": "FGD"}  # fmt: skip
+         "packing": "GPU packing", "clustering": "Clustering", "fgd": "FGD"}  # fmt: skip
 
 
 def binary() -> str:

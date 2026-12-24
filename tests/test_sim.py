@@ -18,7 +18,7 @@ def sequence(seed: int, n: int = 60) -> list[int]:
     return rng.choices(range(len(TYPES)), weights=[w for _, w in TYPES], k=n)
 
 
-@pytest.mark.parametrize("policy", ["bestfit", "dotprod", "packing", "fgd"])
+@pytest.mark.parametrize("policy", ["bestfit", "dotprod", "packing", "clustering", "fgd"])
 @pytest.mark.parametrize("seed", [1, 2, 3])
 def test_the_c_simulator_places_exactly_as_the_python_reference(policy, seed):
     seq = sequence(seed)
