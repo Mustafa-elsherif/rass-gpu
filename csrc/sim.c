@@ -211,5 +211,7 @@ int main(int argc, char **argv) {
         printf("%d %u\n", best, mask);
     }
     printf("end %ld\n", allocated);
+    free(feasible); free(nodes); free(types);
+    free(delta_cache); free(mask_cache); free(stamp); free(version);
     return 0;
 }
