@@ -9,7 +9,7 @@
  * Output (stdout): one line per task, "node gpu_mask" (node -1 when it did not fit),
  *   then "end allocated_milli".
  *
- * Usage: rass-sim POLICY [SEED]   with POLICY one of random bestfit dotprod packing fgd
+ * Usage: rass-sim POLICY [SEED]   with POLICY one of random bestfit dotprod packing clustering fgd
  *
  * Fragmentation follows Weng et al., "Beware of Fragmentation", USENIX ATC 2023: for a task
  * type that cannot run on a node, all of the node's free GPU is a fragment; for one that can,
@@ -118,6 +118,7 @@ static uint64_t next_random(void) { rng ^= rng << 13; rng ^= rng >> 7; rng ^= rn
 /* Fragmentation cache: delta[k][n] holds FGD's best growth for type k on node n, valid while the
  * node's version is unchanged. Most arrivals change one node, so most entries survive. */
 static double *delta_cache; static uint32_t *mask_cache; static int *stamp; static int *version;
+static int *hosted; /* hosted[k * N + i]: tasks of shape k on node i, for clustering */
 
 static double fgd_on(int i, int k, uint32_t *chosen) {
     size_t at = (size_t)k * N + i;
@@ -141,7 +142,7 @@ int main(int argc, char **argv) {
     const char *policy = argv[1];
     if (argc > 2) { rng ^= strtoull(argv[2], NULL, 10) * 0x9E3779B97F4A7C15ull; for (int i = 0; i < 20; i++) next_random(); }
     int p = !strcmp(policy, "random") ? 0 : !strcmp(policy, "bestfit") ? 1 : !strcmp(policy, "dotprod") ? 2
-          : !strcmp(policy, "packing") ? 3 : !strcmp(policy, "fgd") ? 4 : -1;
+          : !strcmp(policy, "packing") ? 3 : !strcmp(policy, "fgd") ? 4 : !strcmp(policy, "clustering") ? 5 : -1;
     if (p < 0) { fprintf(stderr, "unknown policy %s\n", policy); return 2; }
     if (scanf("%d %d %d", &N, &K, &T) != 3 || N <= 0 || K <= 0 || T < 0 || N > 100000 || K > 10000) {
         fprintf(stderr, "bad header\n"); return 2;
@@ -170,6 +171,7 @@ int main(int argc, char **argv) {
         stamp = malloc(sizeof(int) * K * N); version = calloc(N, sizeof(int));
         for (size_t i = 0; i < (size_t)K * N; i++) stamp[i] = -1;
     }
+    if (p == 5) hosted = calloc((size_t)K * N, sizeof(int));
     long allocated = 0;
     int *feasible = malloc(sizeof(int) * N);
     for (int a = 0; a < T; a++) {
@@ -196,7 +198,10 @@ int main(int argc, char **argv) {
                 int used = n->cpu_free < n->cpu, shared = 0;
                 if (t->ngpu && t->milli < FULL) { int g = __builtin_ctz(m); shared = n->free[g] < FULL; }
                 s = -(2 * shared + used); s2 = leftover(n, t); break; }
-            default: s = fgd_on(i, k, &m); s2 = leftover(n, t); break;
+            case 4: s = fgd_on(i, k, &m); s2 = leftover(n, t); break;
+            default: /* clustering: with tasks of the same shape, then best fit */
+                c = candidates(n, t, cand); m = best_fit_gpu(n, t, cand, c);
+                s = -hosted[(size_t)k * N + i]; s2 = leftover(n, t); break;
             }
             if (s < bs - 1e-9 || (s < bs + 1e-9 && s2 < tie - 1e-9)) { bs = s; tie = s2; best = i; mask = m; }
         }
@@ -207,11 +212,12 @@ int main(int argc, char **argv) {
         }
         apply(&nodes[best], t, mask, 1);
         if (p == 4) version[best]++;
+        if (p == 5) hosted[(size_t)k * N + best]++;
         allocated += (long)t->ngpu * (t->milli < FULL ? t->milli : FULL);
         printf("%d %u\n", best, mask);
     }
     printf("end %ld\n", allocated);
     free(feasible); free(nodes); free(types);
-    free(delta_cache); free(mask_cache); free(stamp); free(version);
+    free(delta_cache); free(mask_cache); free(stamp); free(version); free(hosted);
     return 0;
 }
