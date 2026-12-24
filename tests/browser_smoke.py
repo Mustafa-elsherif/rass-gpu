@@ -34,7 +34,7 @@ def exercise(page, base, width):
     assert page.locator(".tabs button").count() == 5
     page.locator(".tabs button").nth(4).click()
     assert "expects the default mix" in page.inner_text("#table")
-    assert page.locator("#curve path.line").count() == 5
+    assert page.locator("#curve path.line").count() == 6
     assert "18." in page.inner_text("#finding")
     assert page.evaluate("document.fonts.check('800 40px Archivo')")
     assert page.evaluate("document.documentElement.scrollWidth") <= width

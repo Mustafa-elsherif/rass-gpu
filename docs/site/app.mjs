@@ -5,7 +5,7 @@ const FULL = 1000;
 const pct = (x, d = 1) => (x * 100).toFixed(d) + "%";
 const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
 const svg = (tag, attrs, text) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text !== undefined) n.textContent = text; return n; };
-const COLORS = { "Random": "#9a8f7e", "Best fit": "#2f5d8a", "Dot product": "#7a5aa6", "GPU packing": "#2f6f5e", "FGD": "#e0912f" };
+const COLORS = { "Random": "#9a8f7e", "Best fit": "#2f5d8a", "Dot product": "#7a5aa6", "GPU packing": "#2f6f5e", "Clustering": "#b8546a", "FGD": "#e0912f" };
 const CELL = 5, WIDTH = 84;
 
 const [replay, results] = await Promise.all([fetch("replay.json").then((r) => r.json()), fetch("results.json").then((r) => r.json())]);
@@ -107,7 +107,7 @@ $("play").addEventListener("click", () => {
 slider.value = 100; draw(100);
 
 // Ten seeds, five mixes.
-const MAIN = ["Random", "Best fit", "Dot product", "GPU packing", "FGD"];
+const MAIN = ["Random", "Best fit", "Dot product", "GPU packing", "Clustering", "FGD"];
 function chart(mix) {
   const block = results.mixes[mix], el = $("curve");
   const w = 900, h = 360, pad = { l: 50, r: 120, t: 14, b: 44 }, lo = 0.5, hi = 1.3, top = 0.5;
@@ -159,3 +159,5 @@ $("h-bf").textContent = pct(d["Best fit"].unallocated_at_100[0]);
 $("h-fgd").textContent = pct(d.FGD.unallocated_at_100[0]);
 $("h-runs").textContent = (Object.values(results.mixes).reduce((s, m) => s + Object.keys(m.policies).length, 0) * results.seeds).toLocaleString("en");
 $("finding").textContent = `FGD weighs every placement against the mix of tasks it expects next. On most mixes it barely matters whether that expectation is right. With GPU model constraints it is everything: told to expect the default mix, FGD leaves ${pct(g["FGD, expects the default mix"].unallocated_at_100[0])} of GPUs idle at full load, no better than best fit at ${pct(g["Best fit"].unallocated_at_100[0])}. Given the true mix it leaves ${pct(g.FGD.unallocated_at_100[0])}, and estimating the mix from only the first 500 arrivals gets ${pct(g["FGD, learns the mix from the first 500 tasks"].unallocated_at_100[0])}. A scheduler can learn what it needs within minutes of starting.`;
+const lw = results.learning_window;
+if (lw) $("finding").textContent += ` Even ${Object.keys(lw)[0]} arrivals are almost enough (${pct(lw[Object.keys(lw)[0]][0])}, with a wider spread between seeds): FGD needs to know that constrained tasks exist more than how many there are.`;
