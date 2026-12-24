@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rass"
+version = "0.1.0"
+description = "Packs GPU-sharing tasks onto Alibaba's production GPU cluster trace and measures what fragmentation costs"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Mustafa ElSherif" }]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+rass = "rass.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rass"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S311"]  # seeded test data, not secrets
