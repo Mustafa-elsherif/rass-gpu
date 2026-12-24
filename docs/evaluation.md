@@ -20,6 +20,7 @@ Raw numbers: [`results.json`](results.json). Run `python scripts/experiment.py` 
 | Best fit | least CPU, memory and GPU left, as shares of the node | the fullest card that fits |
 | Dot product | largest dot product of demand and free resources (Tetris) | the fullest card that fits |
 | GPU packing | a card already shared, then a node already used, then best fit | the fullest card that fits |
+| Clustering | most tasks of the same shape already there, then best fit | the fullest card that fits |
 | FGD | least growth in expected fragmentation | the card that grows it least |
 
 Fragmentation follows the paper. For a task shape that cannot run on a node, all of the node's free GPU is a fragment. For one that can, the fragment is the free GPU it could not use: for a fractional task, the cards with less free than it needs; for whole-card tasks, every partly used card. A node's fragmentation is the expectation over the mix of task shapes.
@@ -34,6 +35,7 @@ Share of GPUs idle at 100%, mean of ten seeds with 95% interval:
 | Best fit | 7.6% (7.5–7.7) | 15.7% (15.6–15.8) | 4.5% (4.4–4.7) | 9.6% (9.3–9.9) | 19.0% (18.6–19.4) |
 | Dot product | 8.2% (8.1–8.3) | 15.6% (15.5–15.7) | 20.3% (19.5–21.1) | 8.9% (8.8–9.1) | 19.9% (19.5–20.3) |
 | GPU packing | 7.7% (7.6–7.8) | 15.8% (15.7–16.0) | 4.5% (4.4–4.6) | 10.0% (9.8–10.2) | 18.4% (18.0–18.8) |
+| Clustering | 7.5% (7.3–7.6) | 15.5% (15.4–15.7) | 4.5% (4.4–4.6) | 9.4% (9.2–9.7) | 19.0% (18.6–19.4) |
 | FGD | 5.3% (5.2–5.4) | 13.7% (13.6–13.8) | 2.6% (2.6–2.7) | 5.3% (5.2–5.4) | 12.7% (12.3–13.1) |
 
 On the default mix FGD cuts the idle share by 30% against best fit. Dot product collapses on multi-GPU tasks: it spreads small tasks over the big 8-GPU servers that the multi-GPU tasks need, and the first refusal comes at 49% of capacity instead of 95%. Random beats best fit when tasks name GPU models, because best fit fills the scarce models with tasks that could have run anywhere.
@@ -48,6 +50,16 @@ On the default mix FGD cuts the idle share by 30% against best fit. Dot product 
 | GPU model constraints | 12.7% | 18.7% | 12.5% |
 
 On ordinary shifts in the mix, FGD is robust to a wrong expectation. With GPU model constraints, the default mix contains no constrained tasks, so FGD cannot see that a T4 card left free is worth more than a V100 one, and it does no better than best fit. Estimating the mix from the first 500 arrivals recovers all of it. With more CPU-only tasks, 500 arrivals give a noisier estimate and a wider interval.
+
+## How many arrivals does it need?
+
+FGD on the constraints mix, with the mix estimated from the first n arrivals (ten seeds):
+
+| n | 25 | 50 | 100 | 250 | 500 | 1,000 | 2,000 |
+|---|---|---|---|---|---|---|---|
+| Idle at 100% | 12.8% (10.9–14.7) | 13.1% (11.1–15.0) | 12.4% (10.8–14.1) | 12.3% (11.6–13.1) | 12.5% (11.9–13.1) | 12.7% (12.2–13.1) | 12.6% (12.2–13.0) |
+
+The mean hardly moves; the spread narrows. A handful of arrivals tells FGD that constrained shapes exist, and that is what it was missing.
 
 ## Limits
 
