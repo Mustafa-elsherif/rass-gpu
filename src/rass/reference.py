@@ -93,7 +93,7 @@ def simulate(nodes: list[Node], types: list[tuple[Task, float]], sequence: list[
     typed = [
         (t, w / total, {ids[x] for x in t.spec if x in ids} if t.spec else None) for t, w in types
     ]
-    out = []
+    out, hosted = [], {}
     for k in sequence:
         t, _, allowed = typed[k]
         best, bs, tie, pick = -1, float("inf"), float("inf"), []
@@ -120,6 +120,9 @@ def simulate(nodes: list[Node], types: list[tuple[Task, float]], sequence: list[
                          if s.node.gpus else 0.0)  # fmt: skip
                     score = -(t.cpu / s.node.cpu * s.cpu_free / s.node.cpu
                               + t.mem / s.node.mem * s.mem_free / s.node.mem + g)  # fmt: skip
+                elif policy == "clustering":
+                    score = -hosted.get((k, i), 0)
+                    second = leftover(s, t)
                 elif policy == "packing":
                     shared = bool(t.gpus and t.milli < FULL and s.free[gpus[0]] < FULL)
                     score = -(2 * shared + (s.cpu_free < s.node.cpu))
@@ -132,5 +135,6 @@ def simulate(nodes: list[Node], types: list[tuple[Task, float]], sequence: list[
             out.append((-1, 0))
             continue
         place(states[best], t, pick)
+        hosted[k, best] = hosted.get((k, best), 0) + 1
         out.append((best, sum(1 << g for g in pick)))
     return out
