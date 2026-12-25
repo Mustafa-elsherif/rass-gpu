@@ -18,6 +18,8 @@ When tasks share GPUs, the leftovers are slivers: a third of a card here, a fift
 
 Ten seeds per mix; tasks drawn from the trace until their GPU demand reaches 130% of the cluster. The figure is the share of GPUs left idle when the work sent in equals the cluster's capacity, so a perfect packer scores 0%.
 
+![GPUs left idle when the cluster is full. Default mix, ten seeds. Shorter is better.](docs/diagrams/results.webp)
+
 | Scheduler | Default mix | More sharing | More multi-GPU | More CPU-only | GPU model constraints |
 |---|---|---|---|---|---|
 | Random | 12.2% | 19.8% | 18.4% | 17.1% | 15.4% |
@@ -63,6 +65,8 @@ python scripts/experiment.py    # everything above, in about two minutes on two 
 ```
 
 ## How it works
+
+![How it works. Alibaba’s trace: 6,212 GPUs, 1,523 servers, 8,152 tasks. Arrivals: Tasks are drawn until demand passes the cluster. Six policies: The same tasks, placed six ways. C and Python: Both must place every task in the same spot. Slivers: What is left idle when the cluster is full.](docs/diagrams/how-it-works.webp)
 
 | Part | File |
 |---|---|
